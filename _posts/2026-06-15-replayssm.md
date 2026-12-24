@@ -34,6 +34,7 @@ toc:
       - name: "6.2 Speculative decoding"
   - name: "7. Conclusion and the future"
   - name: "8. Appendix"
+  - name: "Citation"
 
 authors:
   - name: Ze-Wei Liou
@@ -51,6 +52,8 @@ authors:
 
 > Current SSM decoding updates and writes recurrent state back to HBM every step. ReplaySSM instead caches recent inputs, reconstructing the state only when needed and otherwise computing the output directly from the cache. 
 
+**Update (October 2026).** Our [arXiv paper](https://arxiv.org/abs/2610.13778) and [follow-up post on the NVIDIA Technical Blog](https://developer.nvidia.com/blog/replayssm-rethinking-state-storage-for-faster-hybrid-model-decoding/) show how ReplaySSM limits quantization error. We compute outputs from a low-precision copy of the checkpoint on most steps and use the high-precision checkpoint for recurrent updates. This keeps rounding errors in the copy from accumulating over time.
+
 {% include figure.liquid loading="eager" path="assets/img/2026-06-15-replayssm/headline_approach.png" caption="Figure 1a. ReplaySSM caches recent SSM inputs instead of storing the recurrent state every step, reconstructing states on the fly and writing back only when the buffer is full."%}
 
 {% include figure.liquid loading="eager" path="assets/img/2026-06-15-replayssm/headline_results.png" caption="Figure 1b. End-to-end decoding throughput in vLLM (CUDA Graph enabled), normalized to vLLM's standard decoding at serving batch sizes. Left: ReplaySSM speeds up standard decoding by up to 1.43x. Right: vLLM's existing speculative decoding falls below standard-decoding throughput at serving batch sizes, while ReplaySSM speculative decoding delivers 1.87–1.96x. Speculative window = 4 and all models are NVFP4 on B300." %}
@@ -58,6 +61,7 @@ authors:
 
 <p align="left">
   <a href="https://github.com/Johnny-Liou/ReplaySSM.git"><img src="https://img.shields.io/badge/GitHub-ReplaySSM-blue?logo=github" alt="Code"></a>
+  <a href="https://arxiv.org/abs/2610.13778"><img src="https://img.shields.io/badge/arXiv-2610.13778-b31b1b.svg" alt="arXiv 2610.13778"></a>
 </p>
 
 
@@ -715,3 +719,20 @@ delta-rule models such as GDN, and runs in vLLM under CUDA Graph at serving batc
 sizes.
 
 </details>
+
+## Citation
+
+If you use ReplaySSM in your research, please cite our [paper](https://arxiv.org/abs/2610.13778).
+
+```bibtex
+@misc{liou2026replayssmcachessminputs,
+  title={ReplaySSM: Cache SSM Inputs, Not State},
+  author={Ze-Wei Liou and Harris Nover and Amey Naik and Andrii Skliar
+          and Igor Shovkun and Ido Shahaf and Tri Dao},
+  year={2026},
+  eprint={2610.13778},
+  archivePrefix={arXiv},
+  primaryClass={cs.LG},
+  url={https://arxiv.org/abs/2610.13778},
+}
+```
